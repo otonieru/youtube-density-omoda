@@ -1,6 +1,7 @@
 package app.morphe.patches.headunit
 
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.resourcePatch
@@ -99,6 +100,12 @@ val youtubeMusicNormalHeapPatch = bytecodePatch(
     dependsOn(normalHeapManifestPatch)
     execute { }
 }
+
+// The writable copy of a method found while scanning (same as in the Maps patches).
+private fun BytecodePatchContext.mutableMethodOf(method: Method) =
+    mutableClassDefBy(method.definingClass).methods.single {
+        it.name == method.name && it.returnType == method.returnType && it.parameterTypes == method.parameterTypes
+    }
 
 private fun Instruction.redirectedCall(): MethodReference? {
     if (opcode != Opcode.INVOKE_VIRTUAL && opcode != Opcode.INVOKE_VIRTUAL_RANGE) return null
